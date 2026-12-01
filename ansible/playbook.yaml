@@ -3,15 +3,24 @@
   hosts: sentry
   become: true
 
+  vars:
+    base_packages:
+      - "ca-certificates=20260816ubuntu0.26.04.2"
+      - "curl=8.18.0-1ubuntu2.8"
+      - "git=1:2.53.0-1ubuntu1.1"
+      - "python3-debian=1.0.1ubuntu2"
+    docker_packages:
+      - "docker-ce=5:29.10.1-1~ubuntu.26.04~resolute"
+      - "docker-ce-cli=5:29.10.1-1~ubuntu.26.04~resolute"
+      - "containerd.io=2.4.2-4~ubuntu.26.04~resolute"
+      - "docker-buildx-plugin=0.39.1-1~ubuntu.26.04~resolute"
+      - "docker-compose-plugin=5.8.1-1~ubuntu.26.04~resolute"
+
   tasks:
     - name: Install base packages
       ansible.builtin.apt:
         update_cache: true
-        name:
-          - ca-certificates
-          - curl
-          - git
-          - python3-debian
+        name: "{{ base_packages }}"
         state: present
 
     - name: Create 16G swapfile if missing
@@ -46,17 +55,13 @@
         components: stable
         architectures: amd64
         signed_by: /etc/apt/keyrings/docker.asc
+        install_python_debian: true
         state: present
 
     - name: Install Docker and Compose plugin
       ansible.builtin.apt:
         update_cache: true
-        name:
-          - docker-ce
-          - docker-ce-cli
-          - containerd.io
-          - docker-buildx-plugin
-          - docker-compose-plugin
+        name: "{{ docker_packages }}"
         state: present
 
     - name: Enable and start Docker

@@ -5,6 +5,22 @@ created in `../terraform/` and deploying Sentry.
 
 The playbook installs Docker and Compose, creates a 16 GB swap file, clones
 Sentry 26.11.0, runs the installer, and starts the Docker Compose stack.
+`ca-certificates`, `curl`, `git`, `python3-debian`, Docker Engine, containerd,
+Buildx, and the Compose plugin use exact package versions for Ubuntu 26.04
+(`resolute`). Update the package pins when changing the Ubuntu release or Docker
+versions, using versions available in the respective repositories.
+
+## Check for newer package versions
+
+From Fedora, run this in the `ansible/` directory to query package versions
+published for Ubuntu 26.04 and Docker's Ubuntu 26.04 repository:
+
+```bash
+./refresh-package-candidates.sh
+```
+
+The script uses `curl` to read the online package indexes; it does not require
+APT on Fedora or change the playbook. Review the output before updating the pins.
 
 ## Deployment flow
 
